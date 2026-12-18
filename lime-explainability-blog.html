@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A complete beginner-friendly guide to Local Interpretable Model-Agnostic Explanations (LIME), with diagrams, Python implementation and examples.">
+<title>LIME | Explainable AI Data Science Blog</title>
+<style>
+:root{--bg:#0a1020;--panel:#121c32;--panel2:#192743;--line:#2b3b5d;--text:#eef3ff;--muted:#aebbd7;--blue:#8eacff;--mint:#55dfc2;--gold:#ffc879;--rose:#ff8d9b;--max:1160px}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 85% 0%,#1b3158 0,transparent 29%),var(--bg);color:var(--text);font:16px/1.72 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#adc2ff;text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:9;background:#0a1020ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:var(--max);margin:auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:850;letter-spacing:.3px}.brand span{color:var(--mint)}
+.links{display:flex;gap:17px;flex-wrap:wrap;font-size:.9rem}.links a{color:var(--muted)}
+.menu{display:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:7px 11px;border-radius:9px}
+main{max-width:var(--max);margin:auto;padding:32px 22px 75px}
+.hero{padding:54px 0 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.kicker{color:var(--mint);font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.04;letter-spacing:-2px;margin:13px 0 19px}
+h1 span{background:linear-gradient(90deg,#a9bdff,#5ce5c7);background-clip:text;color:transparent}
+.lead{font-size:1.15rem;color:var(--muted);max-width:700px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:#ffffff08;color:#d3ddf5;font-size:.82rem}
+.heroBox,.card,.note{background:linear-gradient(145deg,#172643,#111a2e);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 48px #0004}
+.heroBox{padding:22px}.heroBox h3{margin:0 0 8px}.heroBox p{color:var(--muted)}
+.metric{display:grid;grid-template-columns:110px 1fr 48px;gap:9px;align-items:center;margin:14px 0;font-size:.87rem}
+.track{height:13px;border-radius:20px;background:#2b3a59;overflow:hidden}.fill{height:100%;border-radius:20px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+aside{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:17px;background:#101a2d;border:1px solid var(--line);border-radius:15px}
+aside h3{font-size:.85rem;color:var(--mint);margin:0 0 9px}aside a{display:block;padding:5px 0;color:var(--muted);font-size:.87rem}
+section{scroll-margin-top:85px}.card{padding:25px;margin-bottom:22px}
+h2{font-size:1.8rem;line-height:1.2;letter-spacing:-.5px;margin:0 0 14px}
+h3{font-size:1.17rem;margin:22px 0 8px}
+p{margin:10px 0;color:#d9e1f3}li{color:#d9e1f3;margin:6px 0}
+.small{font-size:.9rem;color:var(--muted)}.note{padding:15px 18px;border-left:4px solid var(--mint);margin:17px 0;background:#14233b}.note strong{color:#a7f5e5}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}.mini h3{font-size:1rem;margin:0 0 6px}.mini p{font-size:.91rem;color:var(--muted);margin:0}
+.diagram{background:#0b1426;border:1px solid var(--line);border-radius:15px;padding:17px;margin:17px 0;overflow:hidden}
+.flow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.node{min-width:125px;text-align:center;padding:12px 13px;border-radius:11px;background:#1b2b4a;border:1px solid #425b87;font-weight:700}
+.arrow{font-size:1.45rem;color:var(--mint)}
+pre{background:#080e1b;border:1px solid #293a5c;border-radius:13px;padding:18px;overflow:auto;line-height:1.55;font-size:.86rem;color:#dce7ff;white-space:pre}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c6d5ff}
+.copy{float:right;background:#1c2b49;color:var(--text);border:1px solid var(--line);padding:6px 10px;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.93rem}th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#1c2b49}td{color:#d9e1f3}
+details{background:#111c31;border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:#e0e9ff}
+footer{text-align:center;color:var(--muted);padding:27px 16px;border-top:1px solid var(--line)}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:relative;top:auto;max-height:none}.grid3{grid-template-columns:1fr}.links{display:none}.menu{display:block}.links.open{display:flex;position:absolute;top:58px;left:0;right:0;padding:15px 22px;background:#0a1020;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){main{padding:18px 13px 50px}.hero{padding:32px 0 26px}.card{padding:18px}.grid2{grid-template-columns:1fr}h2{font-size:1.55rem}.flow{flex-direction:column}.arrow{transform:rotate(90deg)}.metric{grid-template-columns:88px 1fr 42px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+ <div class="brand">Data<span>Lens</span> / LIME</div>
+ <button class="menu" id="menuBtn" aria-label="Toggle navigation">Menu ☰</button>
+ <div class="links" id="navLinks"><a href="#intro">Introduction</a><a href="#theory">How it works</a><a href="#types">Types</a><a href="#python">Python code</a><a href="#references">References</a></div>
+</nav></header>
+<main>
+<section class="hero">
+ <div><div class="kicker">Explainable Artificial Intelligence · Data Science</div>
+  <h1>Explain the prediction, <span>not just the result.</span></h1>
+  <p class="lead">A complete, beginner-friendly guide to Local Interpretable Model-Agnostic Explanations (LIME)—a technique that helps us understand why a machine-learning model made a particular prediction.</p>
+  <div class="tags"><span class="tag">TY B.Sc. Data Science</span><span class="tag">Theory + Python</span><span class="tag">Interactive learning</span><span class="tag">Portfolio project</span></div>
+ </div>
+ <div class="heroBox"><h3>A complex model, a simple explanation</h3><p class="small">Illustrative local surrogate explanation for one prediction.</p>
+  <div class="metric"><span>Feature A</span><div class="track"><div class="fill" style="width:76%;background:#55dfc2"></div></div><b>+0.42</b></div>
+  <div class="metric"><span>Feature B</span><div class="track"><div class="fill" style="width:55%;background:#ff8d9b"></div></div><b>−0.30</b></div>
+  <div class="metric"><span>Feature C</span><div class="track"><div class="fill" style="width:33%;background:#55dfc2"></div></div><b>+0.18</b></div>
+  <p class="small">Positive and negative weights show how interpretable features influence the local surrogate's score. Values are illustrative, not model output.</p>
+ </div>
+</section>
+<div class="layout">
+<aside><h3>TABLE OF CONTENTS</h3>
+ <a href="#intro">1. Introduction & definition</a><a href="#objectives">2. Objectives & importance</a><a href="#theory">3. Detailed explanation</a><a href="#types">4. Types & working process</a><a href="#applications">5. Applications</a><a href="#proscons">6. Advantages & disadvantages</a><a href="#python">7. Python implementation</a><a href="#explain">8. Code explanation</a><a href="#output">9. Sample input & output</a><a href="#conclusion">10. Conclusion</a><a href="#references">References</a>
+</aside>
+<article>
+<section id="intro" class="card">
+ <div class="kicker">01 · Foundations</div><h2>Introduction and definition</h2>
+ <p>Machine-learning models are widely used to classify emails, detect fraud, recommend products and support decisions. Some models, especially complex ensembles and deep neural networks, can behave like black boxes: they produce predictions, but it may be difficult to understand the reasons behind an individual result.</p>
+ <p><strong>LIME</strong> stands for <em>Local Interpretable Model-Agnostic Explanations</em>. It is an explainability technique that approximates a complex model locally, around a particular instance, using a simpler interpretable model such as a sparse linear model.</p>
+ <div class="note"><strong>Simple definition:</strong> LIME explains one prediction by creating small variations of the input, observing how the black-box model responds, and fitting a simple model that imitates it near the instance being explained.</div>
+ <p><strong>Local</strong> means the explanation focuses on one selected prediction or a small neighbourhood. <strong>Interpretable</strong> means the explanation uses a representation people can understand. <strong>Model-agnostic</strong> means LIME can explain many different model types as long as it can query their predictions.</p>
+</section>
+<section id="objectives" class="card">
+ <div class="kicker">02 · Learning goals</div><h2>Objectives and importance</h2>
+ <div class="grid2">
+  <div class="mini"><h3>Understand individual results</h3><p>Identify which input features support or oppose a particular prediction.</p></div>
+  <div class="mini"><h3>Explain black-box models</h3><p>Provide model-independent explanations without needing access to internal model structure.</p></div>
+  <div class="mini"><h3>Debug predictions</h3><p>Investigate whether a model relies on unexpected or irrelevant input signals.</p></div>
+  <div class="mini"><h3>Communicate decisions</h3><p>Present a compact explanation to analysts, developers and stakeholders.</p></div>
+ </div>
+ <h3>Why is LIME important?</h3>
+ <ul><li><strong>Transparency:</strong> offers an understandable approximation of model behaviour near a selected case.</li><li><strong>Model flexibility:</strong> can be used with classifiers, regressors and text or image predictors through suitable interfaces.</li><li><strong>Model debugging:</strong> can highlight suspicious feature dependencies or data artefacts.</li><li><strong>Human review:</strong> supports discussion and investigation of automated predictions.</li></ul>
+ <p class="small">An explanation is not proof that a prediction is correct, fair or causal. LIME explains the model locally, not the real-world cause of an outcome.</p>
+</section>
+<section id="theory" class="card">
+ <div class="kicker">03 · Core concept</div><h2>Detailed explanation: local surrogate models</h2>
+ <p>LIME treats the original predictor as a black box. To explain an instance <em>x</em>, it creates perturbed samples around x, converts them into an interpretable representation, obtains predictions from the black-box model, and gives higher importance to samples that are closer to x.</p>
+ <h3>How LIME builds an explanation</h3>
+ <div class="diagram">
+  <div class="flow"><div class="node">Original instance<br><small>Record to explain</small></div><div class="arrow">→</div><div class="node">Generate perturbed<br>samples</div><div class="arrow">→</div><div class="node">Query black-box<br>model</div></div>
+  <div class="flow" style="margin-top:12px"><div class="node">Interpret local<br>surrogate</div><div class="arrow">←</div><div class="node">Fit simple weighted<br>model</div><div class="arrow">←</div><div class="node">Weight by<br>proximity</div></div>
+ </div>
+ <h3>Mathematical objective</h3>
+ <p>LIME seeks an interpretable explanation model that is locally faithful to the original predictor while remaining simple:</p>
+ <div class="note" style="text-align:center"><strong>ξ(x) = arg min [ L(f, g, πₓ) + Ω(g) ]</strong><br><span class="small">Minimize local approximation loss plus a complexity penalty.</span></div>
+ <ul><li><strong>f:</strong> original black-box prediction function.</li><li><strong>g:</strong> interpretable explanation model, often a sparse linear model or small decision tree.</li><li><strong>πₓ:</strong> proximity measure that gives more weight to perturbed samples near instance x.</li><li><strong>L:</strong> weighted loss measuring how closely g imitates f in the neighbourhood.</li><li><strong>Ω(g):</strong> complexity penalty that discourages explanations that are too complicated.</li></ul>
+ <p>The exact perturbation method, distance function, kernel width and explanation model depend on the data modality and LIME implementation.</p>
+ <h3>Example: loan approval prediction</h3>
+ <p>Imagine a black-box model predicts that a loan application is unlikely to be approved. LIME may perturb values such as income, debt ratio and credit history, query the model for each perturbed application, and fit a simple local explanation.</p>
+ <div class="grid2">
+  <div class="mini"><h3 style="color:#55dfc2">Supports approval</h3><p>Stable employment and higher income may receive positive local weights in the surrogate.</p></div>
+  <div class="mini"><h3 style="color:#ff9aa5">Opposes approval</h3><p>High debt ratio or recent missed payments may receive negative local weights.</p></div>
+ </div>
+ <p class="small">This is a conceptual example only. Actual feature effects depend on the trained model and data. It is not a lending recommendation.</p>
+</section>
+<section id="types" class="card">
+ <div class="kicker">04 · Variants and workflow</div><h2>Types of LIME and working process</h2>
+ <p>LIME has modality-specific implementations. The central idea—local perturbation plus a simple surrogate—remains similar, but the way data is perturbed and interpreted changes.</p>
+ <div class="grid2">
+  <div class="mini"><h3>LIME for tabular data</h3><p>Explains rows in structured datasets. Numeric and categorical features are perturbed and represented in an interpretable form.</p></div>
+  <div class="mini"><h3>LIME for text</h3><p>Explains text predictions by removing or masking words and observing how the prediction changes.</p></div>
+  <div class="mini"><h3>LIME for images</h3><p>Segments an image into superpixels and switches segments on or off to examine their influence on the prediction.</p></div>
+  <div class="mini"><h3>Submodular pick</h3><p>A selection strategy for choosing a small, representative set of local explanations to summarize model behaviour across examples.</p></div>
+ </div>
+ <h3>Step-by-step working process</h3>
+ <ol><li>Choose the instance whose prediction needs explanation.</li><li>Create perturbed versions of that instance in an interpretable feature space.</li><li>Send perturbed samples to the original model and collect predictions or probabilities.</li><li>Calculate proximity weights so nearby samples influence the explanation more.</li><li>Fit a simple, interpretable surrogate model using the weighted samples.</li><li>Display the most influential features and interpret their local weights.</li></ol>
+ <div class="note"><strong>Important distinction:</strong> LIME's local feature weights describe the surrogate model fitted around the selected instance. They are not necessarily global feature importance scores for the original model.</div>
+</section>
+<section id="applications" class="card">
+ <div class="kicker">05 · In practice</div><h2>Real-world applications</h2>
+ <div class="grid2">
+  <div class="mini"><h3>Banking and finance</h3><p>Inspect factors influencing a specific credit-risk or transaction-fraud prediction.</p></div>
+  <div class="mini"><h3>Healthcare research</h3><p>Explore which recorded variables influenced an individual model estimate. Not a clinical diagnosis.</p></div>
+  <div class="mini"><h3>Sentiment analysis</h3><p>Highlight words that support or oppose a text classifier's sentiment label.</p></div>
+  <div class="mini"><h3>Computer vision</h3><p>Show image regions that contribute to a classifier's prediction.</p></div>
+  <div class="mini"><h3>E-commerce</h3><p>Investigate why a model predicts a customer may respond to an offer or leave a service.</p></div>
+  <div class="mini"><h3>Cybersecurity</h3><p>Inspect features behind a specific suspicious-activity or malware classification.</p></div>
+ </div>
+</section>
+<section id="proscons" class="card">
+ <div class="kicker">06 · Critical evaluation</div><h2>Advantages and disadvantages</h2>
+ <div class="grid2">
+  <div><h3 style="color:#65e1c6">Advantages</h3><ul><li>Model-agnostic: works with many black-box predictors.</li><li>Provides explanations for individual predictions.</li><li>Uses simple models that can be easier to understand.</li><li>Supports tabular, text and image data.</li><li>Can help uncover unexpected model behaviour.</li></ul></div>
+  <div><h3 style="color:#ff9aa5">Disadvantages</h3><ul><li>Explanations can vary across runs due to sampling randomness.</li><li>Results depend on perturbation strategy and distance/kernel settings.</li><li>A local surrogate may not faithfully represent the black box outside its neighbourhood.</li><li>Generating many perturbations can be computationally expensive.</li><li>Correlated or unrealistic perturbed samples can produce misleading explanations.</li></ul></div>
+ </div>
+ <div class="note"><strong>Best practice:</strong> check explanation stability, document the perturbation settings, inspect whether generated samples are realistic, and compare explanations across representative instances.</div>
+</section>
+<section id="python" class="card">
+ <div class="kicker">07 · Practical implementation</div><h2>Python implementation using LIME</h2>
+ <p>This example trains a Random Forest classifier using scikit-learn's Breast Cancer Wisconsin dataset, then explains one test observation with <code>LimeTabularExplainer</code>. LIME is model-agnostic because it interacts with the classifier through its <code>predict_proba</code> function.</p>
+ <p class="small">Install the required libraries in your terminal:</p>
+ <pre><code>pip install numpy pandas scikit-learn matplotlib lime</code></pre>
+ <h3>Complete Python code</h3><button class="copy" data-copy="pythonCode">Copy code</button>
+ <pre id="pythonCode"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+from lime.lime_tabular import LimeTabularExplainer
+
+# 1. Load the sample dataset
+dataset = load_breast_cancer()
+X = pd.DataFrame(dataset.data, columns=dataset.feature_names)
+y = dataset.target
+
+# 2. Split the data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42, stratify=y
+)
+
+# 3. Train a Random Forest classifier
+model = RandomForestClassifier(
+    n_estimators=200,
+    random_state=42,
+    class_weight="balanced"
+)
+model.fit(X_train, y_train)
+
+# 4. Evaluate model performance
+predictions = model.predict(X_test)
+print("Accuracy:", round(accuracy_score(y_test, predictions), 4))
+print("\\nClassification report:")
+print(classification_report(
+    y_test,
+    predictions,
+    target_names=dataset.target_names
+))
+
+# 5. Create a LIME tabular explainer
+explainer = LimeTabularExplainer(
+    training_data=X_train.to_numpy(),
+    feature_names=list(X_train.columns),
+    class_names=list(dataset.target_names),
+    mode="classification",
+    discretize_continuous=True,
+    random_state=42
+)
+
+# 6. Select one test observation to explain
+instance_index = 0
+instance = X_test.iloc[instance_index].to_numpy()
+
+# 7. Generate a local explanation
+explanation = explainer.explain_instance(
+    data_row=instance,
+    predict_fn=model.predict_proba,
+    num_features=10,
+    num_samples=5000
+)
+
+# 8. Print the prediction and LIME explanation
+predicted_class = model.predict(instance.reshape(1, -1))[0]
+probabilities = model.predict_proba(instance.reshape(1, -1))[0]
+
+print("\\nActual class:", dataset.target_names[y_test[instance_index]])
+print("Predicted class:", dataset.target_names[predicted_class])
+print("Class probabilities:", probabilities)
+print("\\nLIME feature contributions:")
+for feature_rule, weight in explanation.as_list(label=predicted_class):
+    print(f"{feature_rule}: {weight:.4f}")
+
+# 9. Save and display the explanation figure
+fig = explanation.as_pyplot_figure(label=predicted_class)
+plt.title("LIME explanation for one test observation")
+plt.tight_layout()
+plt.savefig("lime_local_explanation.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# 10. Optional: save explanation as an HTML report
+explanation.save_to_file("lime_local_explanation.html")</code></pre>
+ <div class="note"><strong>Technical note:</strong> The class label passed to <code>as_list()</code> and <code>as_pyplot_figure()</code> is the predicted class index. LIME's returned weights are contributions in its local surrogate, not probabilities. Their interpretation depends on the class being explained and the local representation.</div>
+</section>
+<section id="explain" class="card">
+ <div class="kicker">08 · Understand the code</div><h2>Line-by-line code explanation</h2>
+ <details open><summary>1. Import required libraries</summary><p>NumPy and pandas handle arrays and tabular data. Matplotlib creates visual output. Scikit-learn loads the dataset, splits data, trains the classifier and evaluates performance. <code>LimeTabularExplainer</code> creates explanations for structured data.</p></details>
+ <details><summary>2. Load the dataset</summary><p><code>load_breast_cancer()</code> provides a built-in labelled dataset. The feature matrix is stored in a pandas DataFrame so feature names remain available. The target array contains the class labels.</p></details>
+ <details><summary>3. Split the data</summary><p><code>train_test_split()</code> keeps 80% for training and 20% for testing. The fixed random state makes the split reproducible, while stratification maintains the class proportions.</p></details>
+ <details><summary>4. Train and evaluate Random Forest</summary><p>The Random Forest classifier combines many decision trees. <code>fit()</code> learns from the training set. Accuracy and the classification report summarize predictions on unseen test records.</p></details>
+ <details><summary>5. Configure LIME</summary><p><code>training_data</code> provides the training feature distribution. <code>feature_names</code> and <code>class_names</code> make the explanation readable. The classification mode tells LIME to explain class predictions. The random state helps make sampling repeatable.</p></details>
+ <details><summary>6. Choose one instance</summary><p>The first row of the test set is selected. It has not been used to train the model, so it is a useful example for explaining a held-out prediction.</p></details>
+ <details><summary>7. Generate the explanation</summary><p><code>explain_instance()</code> perturbs the selected record, queries <code>model.predict_proba</code>, weights samples by proximity, and fits a local interpretable model. <code>num_features=10</code> asks for up to ten features; <code>num_samples=5000</code> sets the perturbation sample count.</p></details>
+ <details><summary>8. Print contributions</summary><p>The classifier returns a predicted class and class probabilities. <code>explanation.as_list()</code> returns readable feature conditions and their local surrogate weights for the selected class.</p></details>
+ <details><summary>9–10. Save visual and HTML explanations</summary><p><code>as_pyplot_figure()</code> creates a Matplotlib figure. The code saves it as a PNG. <code>save_to_file()</code> exports an interactive HTML explanation that can be opened in a browser.</p></details>
+</section>
+<section id="output" class="card">
+ <div class="kicker">09 · Expected results</div><h2>Sample input and output</h2>
+ <h3>Sample input (illustrative fields)</h3>
+ <table><tr><th>Feature</th><th>Example value</th><th>Description</th></tr><tr><td>mean radius</td><td>17.99</td><td>Average radius measurement</td></tr><tr><td>mean texture</td><td>10.38</td><td>Texture measurement</td></tr><tr><td>mean perimeter</td><td>122.80</td><td>Average perimeter measurement</td></tr><tr><td>mean area</td><td>1001.0</td><td>Average area measurement</td></tr></table>
+ <p class="small">The actual test record selected by the script depends on the dataset and split. The table is a shortened illustration, not a complete 30-feature input row.</p>
+ <h3>Sample console output (illustrative format)</h3>
+ <pre><code>Accuracy: 0.96
+
+Classification report:
+              precision    recall  f1-score   support
+malignant          0.95      0.93      0.94        42
+benign             0.96      0.97      0.97        72
+
+Actual class: benign
+Predicted class: benign
+Class probabilities: [0.03 0.97]
+
+LIME feature contributions:
+worst radius > ...: 0.18
+worst perimeter > ...: 0.14
+mean concave points > ...: -0.11
+...</code></pre>
+ <div class="note"><strong>Output warning:</strong> The numeric metrics and contribution values above are examples of the output format, not guaranteed results. Your exact values and feature conditions will be produced by running the complete code. They may differ with library versions, sample selection and model settings.</div>
+ <h3>How to read the LIME plot</h3>
+ <ul><li>Each row represents an interpretable feature condition.</li><li>A positive local weight supports the selected class in the surrogate model.</li><li>A negative local weight opposes the selected class in the surrogate model.</li><li>The bar magnitude indicates the strength of that local surrogate weight.</li></ul>
+</section>
+<section id="conclusion" class="card">
+ <div class="kicker">10 · Summary</div><h2>Conclusion</h2>
+ <p>LIME is a widely used explainable-AI method for interpreting individual predictions from complex machine-learning models. It works by creating perturbed samples around an instance, querying the original model, weighting samples by proximity and fitting a simple interpretable surrogate model.</p>
+ <p>Its model-agnostic design and support for tabular, text and image data make it useful in many Data Science applications. However, LIME explanations are local approximations and may vary with sampling and configuration. They should be checked for stability and interpreted with domain knowledge.</p>
+ <div class="note"><strong>Assignment takeaway:</strong> LIME does not replace the original model. It builds a simpler local approximation to help people understand one prediction.</div>
+</section>
+<section id="references" class="card">
+ <div class="kicker">Further reading</div><h2>References</h2>
+ <ol>
+  <li>Ribeiro, M. T., Singh, S., &amp; Guestrin, C. (2016). <em>“Why Should I Trust You?”: Explaining the Predictions of Any Classifier.</em> Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. <a href="https://doi.org/10.1145/2939672.2939778" target="_blank" rel="noopener">https://doi.org/10.1145/2939672.2939778</a>.</li>
+  <li>LIME documentation and source code. <a href="https://github.com/marcotcr/lime" target="_blank" rel="noopener">https://github.com/marcotcr/lime</a>.</li>
+  <li>scikit-learn documentation: Breast cancer Wisconsin dataset. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html" target="_blank" rel="noopener">Dataset reference</a>.</li>
+  <li>Molnar, C. <em>Interpretable Machine Learning.</em> <a href="https://christophm.github.io/interpretable-ml-book/" target="_blank" rel="noopener">Online book</a>.</li>
+  <li>Ribeiro, M. T. <em>LIME: Explaining the predictions of any machine learning classifier.</em> <a href="https://lime-ml.readthedocs.io/" target="_blank" rel="noopener">LIME documentation</a>.</li>
+ </ol>
+</section>
+</article>
+</div>
+</main>
+<footer>DataLens · LIME Explainable AI Blog · Educational project for TY B.Sc. Data Science</footer>
+<script>
+const menuBtn = document.getElementById('menuBtn');
+const navLinks = document.getElementById('navLinks');
+menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => navLinks.classList.remove('open')));
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const code = document.getElementById(button.dataset.copy).innerText;
+    try {
+      await navigator.clipboard.writeText(code);
+      const previous = button.textContent;
+      button.textContent = 'Copied!';
+      setTimeout(() => button.textContent = previous, 1500);
+    } catch (error) {
+      button.textContent = 'Select code to copy';
+    }
+  });
+});
+</script>
+</body>
+</html>
